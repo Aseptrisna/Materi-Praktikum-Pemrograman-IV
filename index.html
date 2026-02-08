@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materi Praktikum Pemrograman IV - React Native</title>
+    <style>
+        :root {
+            --primary: #61dafb; /* React Color */
+            --primary-dark: #282c34; /* React Dark BG */
+            --accent: #2563eb; /* Blue for interactions */
+            --text-main: #1e293b;
+            --text-light: #f8fafc;
+            --bg-slide: #ffffff;
+            --bg-app: #f1f5f9;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-bottom: 1px solid #3e4c59;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+
+        .menu-list {
+            flex: 1;
+            overflow-y: auto;
+            list-style: none;
+            padding: 10px 0;
+        }
+
+        .menu-list::-webkit-scrollbar { width: 5px; }
+        .menu-list::-webkit-scrollbar-thumb { background: #3e4c59; border-radius: 4px; }
+
+        .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        .menu-item:hover {
+            background-color: #3e4c59;
+            opacity: 1;
+        }
+
+        .menu-item.active {
+            background-color: #334155;
+            border-left-color: var(--primary);
+            color: #fff;
+            opacity: 1;
+            font-weight: 600;
+        }
+
+        /* MAIN AREA */
+        #main-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 15px 25px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        h1 { font-size: 1.2rem; color: #0f172a; }
+        .slide-info { font-weight: bold; color: var(--accent); font-size: 0.9rem; }
+
+        /* SLIDE CANVAS */
+        #slide-container {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .slide {
+            background: var(--bg-slide);
+            width: 100%;
+            max-width: 900px;
+            min-height: 600px; /* Aspek rasio presentasi */
+            padding: 50px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.4s ease-out;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-header {
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 15px;
+        }
+
+        .slide-title {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .slide-subtitle {
+            font-size: 1.1rem;
+            color: #64748b;
+        }
+
+        .content-body {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #334155;
+        }
+
+        .content-body ul, .content-body ol { margin-left: 25px; margin-bottom: 20px; }
+        .content-body li { margin-bottom: 10px; }
+        .content-body p { margin-bottom: 15px; }
+
+        /* CODE BLOCKS */
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            border-left: 5px solid var(--primary);
+            font-size: 0.95rem;
+        }
+        code { font-family: inherit; }
+        .kw { color: #569cd6; } /* Keyword */
+        .str { color: #ce9178; } /* String */
+        .tag { color: #4ec9b0; } /* Component/Class */
+        .fn { color: #dcdcaa; } /* Function */
+        .cmt { color: #6a9955; } /* Comment */
+
+        /* CONTROLS */
+        .controls {
+            padding: 15px 30px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            background: var(--primary-dark);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover { background: #3c4452; }
+        .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+        
+        .progress-container {
+            flex: 1;
+            margin: 0 20px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        #progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* REFERENCE BOX */
+        .ref-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 30px;
+            font-size: 0.9rem;
+        }
+        .ref-title { font-weight: bold; color: #166534; margin-bottom: 5px; }
+
+        /* MOBILE */
+        .mobile-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                position: absolute;
+                height: 100%;
+                transform: translateX(-100%);
+                box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            }
+            #sidebar.open { transform: translateX(0); }
+            .mobile-toggle { display: block; }
+            .slide { padding: 25px; min-height: auto; }
+            .slide-title { font-size: 1.5rem; }
+            header { padding: 10px 15px; }
+            .btn span { display: none; } /* Hide text on small buttons */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="brand">
+            <span>⚛️</span> Prak. Pemrograman IV
+        </div>
+        <ul class="menu-list" id="menuList">
+            <!-- JS will populate this -->
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-stage">
+        <header>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+                <h1 id="meeting-header">Pertemuan 1</h1>
+            </div>
+            <div class="slide-info" id="slide-counter">Slide 1 / 20</div>
+        </header>
+
+        <div id="slide-container">
+            <div class="slide" id="current-slide">
+                <!-- Slide Content -->
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← <span>Sebelumnya</span></button>
+            <div class="progress-container">
+                <div id="progress-fill"></div>
+            </div>
+            <button class="btn" id="nextBtn" onclick="changeSlide(1)"><span>Selanjutnya</span> →</button>
+        </div>
+    </main>
+
+    <script>
+        // === DATABASE MATERI (Berdasarkan RPS SI-6502) ===
+        // Note: Untuk mencapai "20 slide", materi dipadatkan menjadi sub-topik yang kaya konten.
+        // Array Structure: [ {title, slides: [{title, content}, ...]} ]
+
+        const courseData = [
+            {
+                id: 1,
+                title: "Setup Lingkungan & React Native CLI",
+                slides: [
+                    { title: "Kontrak Kuliah", content: "<ul><li><b>Mata Kuliah:</b> Praktikum Pemrograman IV (SI-6502)</li><li><b>SKS:</b> 1 SKS (Praktik)</li><li><b>Fokus:</b> Mobile App Development (React Native)</li><li><b>Penilaian:</b><br>- Kehadiran: 10%<br>- Tugas: 30%<br>- UTS: 30%<br>- UAS: 30%</li></ul><p><b>Tools Wajib:</b> Laptop (Min RAM 8GB disarankan), Android HP/Emulator, Koneksi Internet.</p>" },
+                    { title: "Apa itu React Native?", content: "<p>Framework open-source buatan Facebook (Meta) untuk membuat aplikasi mobile native menggunakan JavaScript dan React.</p><ul><li><b>Cross-Platform:</b> Satu koding untuk Android & iOS.</li><li><b>Native Performance:</b> Merender komponen native asli, bukan Webview.</li><li><b>Hot Reloading:</b> Melihat perubahan instan tanpa build ulang.</li></ul>" },
+                    { title: "React Native vs Hybrid (Ionic/Flutter)", content: "<ul><li><b>React Native:</b> Menggunakan 'Bridge' untuk komunikasi JS dengan Native Modules. UI dirender sebagai Native Views.</li><li><b>Ionic/Cordova:</b> Menggunakan WebView (seperti browser dalam aplikasi).</li><li><b>Flutter:</b> Menggunakan engine C++ Skia sendiri untuk menggambar UI (tidak pakai Native UI components).</li></ul>" },
+                    { title: "Persiapan Instalasi (Windows)", content: "<ol><li><b>Node.js:</b> Runtime JavaScript (Download versi LTS).</li><li><b>JDK (Java Development Kit):</b> Versi 11 atau 17 (Disarankan OpenJDK).</li><li><b>Android Studio:</b> Untuk Android SDK dan Emulator.</li><li><b>Code Editor:</b> VS Code.</li></ol>" },
+                    { title: "Instalasi Node.js & Chocolatey", content: "<p>Disarankan menggunakan Chocolatey (Package Manager untuk Windows) agar instalasi lebih rapi.</p><pre>choco install -y nodejs-lts openjdk11</pre><p>Cek instalasi:</p><pre>node -v\nnpm -v\njava -version</pre>" },
+                    { title: "Setup Android Studio", content: "<ul><li>Install Android Studio.</li><li>Buka SDK Manager.</li><li>Centang: <b>Android SDK Platform 33/34</b>.</li><li>Centang: <b>Android SDK Build-Tools</b>.</li><li>Centang: <b>Android Virtual Device (AVD)</b>.</li></ul>" },
+                    { title: "Konfigurasi Environment Variable", content: "<p>Wajib setting <b>ANDROID_HOME</b> di Environment Variables Windows.</p><ul><li>Buka 'Edit the system environment variables'.</li><li>New Variable: <code>ANDROID_HOME</code></li><li>Value: <code>C:\\Users\\NamaUser\\AppData\\Local\\Android\\Sdk</code></li><li>Tambahkan ke Path: <code>%ANDROID_HOME%\\platform-tools</code></li></ul>" },
+                    { title: "Inisialisasi Proyek (React Native CLI)", content: "<p>Kita menggunakan CLI Native, bukan Expo, sesuai RPS.</p><pre>npx react-native@latest init MyFirstApp</pre><p>Tunggu proses download template selesai. Ini akan memakan waktu tergantung internet.</p>" },
+                    { title: "Struktur Folder Proyek", content: "<ul><li><code>android/</code>: Native code Android (Gradle, Manifest).</li><li><code>ios/</code>: Native code iOS (XCode project).</li><li><code>node_modules/</code>: Library dependency.</li><li><code>App.tsx</code>: Entry point aplikasi (Komponen Utama).</li><li><code>package.json</code>: Daftar library dan script.</li></ul>" },
+                    { title: "Menjalankan Aplikasi", content: "<p>Buka 2 terminal.</p><p>Terminal 1 (Metro Bundler):</p><pre>npm start</pre><p>Terminal 2 (Install App):</p><pre>npm run android</pre><p>Pastikan Emulator sudah nyala atau HP tercolok USB (USB Debugging ON).</p>" },
+                    { title: "Troubleshooting Umum", content: "<ul><li><b>Error Gradle:</b> Cek versi JDK dan koneksi internet.</li><li><b>Device not found:</b> Cek `adb devices`.</li><li><b>Port In Use:</b> Matikan proses node yang nyangkut.</li></ul>" },
+                    { title: "Struktur Komponen Dasar", content: "<pre><span class='kw'>import</span> React <span class='kw'>from</span> <span class='str'>'react'</span>;\n<span class='kw'>import</span> { Text, View } <span class='kw'>from</span> <span class='str'>'react-native'</span>;\n\n<span class='kw'>const</span> App = () => {\n  <span class='kw'>return</span> (\n    &lt;<span class='tag'>View</span>&gt;\n      &lt;<span class='tag'>Text</span>&gt;Hello World&lt;/<span class='tag'>Text</span>&gt;\n    &lt;/<span class='tag'>View</span>&gt;\n  );\n};\n\n<span class='kw'>export default</span> App;</pre>" },
+                    { title: "Tugas Mingguan", content: "<p><b>Sub-CPMK 1:</b></p><ol><li>Setup lingkungan pengembangan di laptop masing-masing.</li><li>Buat proyek baru `NamaNPM_Tugas1`.</li><li>Screenshot hasil running di Emulator/HP menampilkan \"Halo Nama Saya [Nama]\".</li><li>Kumpul Laporan PDF.</li></ol>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Pustaka Utama:</div><ul><li>React Native Docs: Setting up the development environment</li><li>Learning React Native (O'Reilly)</li></ul></div>" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Komponen UI Dasar (Core Components)",
+                slides: [
+                    { title: "Konsep Komponen", content: "<p>React Native menyediakan Core Components yang siap pakai. Ingat: <code>div</code> di web adalah <code>View</code> di sini, dan teks <b>wajib</b> dibungkus <code>Text</code>.</p>" },
+                    { title: "View", content: "<p>Container dasar untuk layout (mirip `div`). Mendukung Flexbox, style, dan touch handling.</p><pre>&lt;<span class='tag'>View</span> style={{ backgroundColor: 'blue', flex: 1 }}&gt;\n  ...\n&lt;/<span class='tag'>View</span>&gt;</pre>" },
+                    { title: "Text", content: "<p>Komponen untuk menampilkan tulisan. Tidak bisa menaruh string langsung di dalam View tanpa Text.</p><pre>&lt;<span class='tag'>Text</span> style={{ fontSize: 20 }}&gt;Judul&lt;/<span class='tag'>Text</span>&gt;</pre>" },
+                    { title: "Image", content: "<p>Menampilkan gambar dari lokal atau jaringan.</p><pre>&lt;<span class='tag'>Image</span> \n  source={{ uri: 'https://placehold.co/100' }}\n  style={{ width: 100, height: 100 }}\n/&gt;\n\n// Aset Lokal\n&lt;<span class='tag'>Image</span> source={require('./logo.png')} /&gt;</pre>" },
+                    { title: "ScrollView", content: "<p>Container yang bisa discroll. Ingat: ScrollView merender semua anak sekaligus (kurang efisien untuk list panjang).</p><pre>&lt;<span class='tag'>ScrollView</span>&gt;\n  &lt;<span class='tag'>Text</span>&gt;Item 1&lt;/<span class='tag'>Text</span>&gt;\n  &lt;<span class='tag'>Text</span>&gt;Item 2&lt;/<span class='tag'>Text</span>&gt;\n  ...\n&lt;/<span class='tag'>ScrollView</span>&gt;</pre>" },
+                    { title: "TextInput", content: "<p>Input form untuk user.</p><pre>&lt;<span class='tag'>TextInput</span>\n  placeholder=<span class='str'>\"Masukkan Nama\"</span>\n  style={{ borderWidth: 1, padding: 10 }}\n/&gt;</pre>" },
+                    { title: "Button", content: "<p>Tombol sederhana native. Tampilan beda di Android (solid) dan iOS (text only).</p><pre>&lt;<span class='tag'>Button</span>\n  title=<span class='str'>\"Klik Saya\"</span>\n  onPress={() => alert('Pressed!')}\n/&gt;</pre>" },
+                    { title: "Styling Dasar", content: "<p>Styling di React Native menggunakan JavaScript object, bukan file CSS terpisah. Nama properti menggunakan camelCase.</p><ul><li>`background-color` -> `backgroundColor`</li><li>`font-size` -> `fontSize`</li></ul>" },
+                    { title: "Latihan: Kartu Profil", content: "<p>Buat UI Kartu Profil yang berisi:</p><ul><li>Foto Profil (Image)</li><li>Nama (Text Bold)</li><li>Bio (Text)</li><li>Tombol Follow (Button)</li></ul>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Pustaka:</div><ul><li>React Native Docs: Core Components</li></ul></div>" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Styling & Layouting (Flexbox)",
+                slides: [
+                    { title: "StyleSheet API", content: "<p>Menggunakan `StyleSheet.create` lebih performant dan rapi daripada inline style.</p><pre><span class='kw'>const</span> styles = StyleSheet.create({\n  container: {\n    flex: 1,\n    backgroundColor: '#fff',\n  },\n  text: {\n    color: 'red',\n  }\n});</pre>" },
+                    { title: "Konsep Flexbox", content: "<p>React Native menggunakan Flexbox untuk layout. Default direction adalah <b>COLUMN</b> (kebalikan dari Web yang Row).</p>" },
+                    { title: "Flex Direction", content: "<ul><li><code>flexDirection: 'column'</code> (Default): Atas ke bawah.</li><li><code>flexDirection: 'row'</code>: Kiri ke kanan.</li></ul>" },
+                    { title: "Justify Content", content: "<p>Mengatur perataan pada <b>Main Axis</b> (sesuai arah direction).</p><ul><li><code>flex-start</code>, <code>center</code>, <code>flex-end</code></li><li><code>space-between</code>, <code>space-around</code></li></ul>" },
+                    { title: "Align Items", content: "<p>Mengatur perataan pada <b>Cross Axis</b> (tegak lurus direction).</p><ul><li><code>stretch</code> (default), <code>center</code>, <code>flex-start</code></li></ul>" },
+                    { title: "Studi Kasus: 3 Kotak", content: "<pre>&lt;<span class='tag'>View</span> style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between' }}&gt;\n  &lt;<span class='tag'>View</span> style={{ w: 50, h: 50, bg: 'red' }} /&gt;\n  &lt;<span class='tag'>View</span> style={{ w: 50, h: 50, bg: 'green' }} /&gt;\n  &lt;<span class='tag'>View</span> style={{ w: 50, h: 50, bg: 'blue' }} /&gt;\n&lt;/<span class='tag'>View</span>&gt;</pre>" },
+                    { title: "Dimensi (Fixed vs Flex)", content: "<ul><li><b>Fixed:</b> `width: 100`, `height: 50` (Satuan dp, bukan px).</li><li><b>Flex:</b> `flex: 1` (Mengisi sisa ruang yang tersedia).</li></ul>" },
+                    { title: "Padding & Margin", content: "<p>Sama seperti CSS.</p><ul><li><code>paddingHorizontal</code>, <code>paddingVertical</code></li><li><code>marginTop</code>, <code>marginBottom</code>, dll.</li></ul>" },
+                    { title: "Tugas Mingguan", content: "<p><b>Sub-CPMK 3:</b> Buat layout Tampilan Login:</p><ul><li>Logo di tengah atas.</li><li>2 Input (User, Pass) di tengah.</li><li>Tombol Login lebar penuh di bawahnya.</li><li>Gunakan Flexbox.</li></ul>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Bacaan:</div><ul><li>React Native Docs: Layout with Flexbox</li></ul></div>" }
+                ]
+            },
+            {
+                id: 4,
+                title: "Interaktivitas & State (React Hooks)",
+                slides: [
+                    { title: "Apa itu State?", content: "<p>State adalah data internal komponen yang bisa berubah. Ketika state berubah, komponen akan <b>re-render</b> (menggambar ulang UI).</p>" },
+                    { title: "useState Hook", content: "<p>Hook paling dasar untuk mengelola state di Functional Component.</p><pre><span class='kw'>import</span> { useState } <span class='kw'>from</span> 'react';\n\n<span class='kw'>const</span> [count, setCount] = useState(0);</pre>" },
+                    { title: "Implementasi Counter App", content: "<pre>&lt;<span class='tag'>Text</span>&gt;Anda menekan {count} kali&lt;/<span class='tag'>Text</span>&gt;\n&lt;<span class='tag'>Button</span> title='Tambah' onPress={() => setCount(count + 1)} /&gt;</pre>" },
+                    { title: "Event Handling", content: "<p>Menangani aksi user. Contoh pada TextInput:</p><pre>&lt;<span class='tag'>TextInput</span>\n  onChangeText={(text) => setName(text)}\n  value={name}\n/&gt;</pre>" },
+                    { title: "Controlled Component", content: "<p>Input yang nilainya dikontrol penuh oleh State.</p>" },
+                    { title: "Conditional Rendering", content: "<p>Menampilkan elemen berdasarkan kondisi.</p><pre>{isLoading ? (\n  &lt;<span class='tag'>ActivityIndicator</span> /&gt;\n) : (\n  &lt;<span class='tag'>Text</span>&gt;Data Loaded&lt;/<span class='tag'>Text</span>&gt;\n)}</pre>" },
+                    { title: "Study Kasus: Form Validation", content: "<p>Buat logika sederhana: Jika input kosong, tombol Disable. Jika terisi, tombol Enable.</p><pre>&lt;<span class='tag'>Button</span> disabled={text.length === 0} ... /&gt;</pre>" },
+                    { title: "Tugas", content: "<p><b>Sub-CPMK 4:</b> Buat kalkulator sederhana (Tambah/Kurang) yang menampilkan hasil perhitungan secara real-time.</p>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Dokumentasi:</div><ul><li>React.dev: useState</li><li>React Native: Handling Text Input</li></ul></div>" }
+                ]
+            },
+            {
+                id: 5,
+                title: "Navigasi Multi-Layar (React Navigation)",
+                slides: [
+                    { title: "Pentingnya Navigasi", content: "<p>Aplikasi mobile jarang hanya satu layar. Kita butuh cara berpindah dari Screen A ke Screen B.</p>" },
+                    { title: "React Navigation", content: "<p>Library standar komunitas untuk routing di RN.</p><pre>npm install @react-navigation/native\nnpm install react-native-screens react-native-safe-area-context</pre>" },
+                    { title: "Stack Navigator", content: "<p>Model navigasi tumpukan kartu (Push/Pop).</p><pre>npm install @react-navigation/native-stack</pre>" },
+                    { title: "Setup NavigationContainer", content: "<p>Wajib membungkus seluruh aplikasi.</p><pre><span class='kw'>import</span> { NavigationContainer } <span class='kw'>from</span> '@react-navigation/native';\n\n<span class='kw'>export default function</span> App() {\n  <span class='kw'>return</span> (\n    &lt;<span class='tag'>NavigationContainer</span>&gt;\n      ...\n    &lt;/<span class='tag'>NavigationContainer</span>&gt;\n  );\n}</pre>" },
+                    { title: "Mendefinisikan Screen", content: "<pre><span class='kw'>const</span> Stack = createNativeStackNavigator();\n\n&lt;<span class='tag'>Stack.Navigator</span>&gt;\n  &lt;<span class='tag'>Stack.Screen</span> name='Home' component={HomeScreen} /&gt;\n  &lt;<span class='tag'>Stack.Screen</span> name='Details' component={DetailsScreen} /&gt;\n&lt;/<span class='tag'>Stack.Navigator</span>&gt;</pre>" },
+                    { title: "Berpindah Layar", content: "<p>Setiap screen mendapat prop <code>navigation</code>.</p><pre><span class='kw'>function</span> HomeScreen({ navigation }) {\n  <span class='kw'>return</span> (\n    &lt;<span class='tag'>Button</span>\n      title='Go to Details'\n      onPress={() => navigation.navigate('Details')}\n    /&gt;\n  );\n}</pre>" },
+                    { title: "Navigation Methods", content: "<ul><li><code>navigate('Name')</code>: Pindah ke layar (cek jika sudah ada).</li><li><code>push('Name')</code>: Selalu buat layer baru.</li><li><code>goBack()</code>: Kembali ke layar sebelumnya.</li></ul>" },
+                    { title: "Milestone Proyek 1", content: "<p><b>Sub-CPMK 5:</b> Buat struktur navigasi aplikasi UAS. Minimal 3 Screen (Splash Screen -> Login -> Home).</p>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Pustaka:</div><ul><li>React Navigation Docs: Getting Started</li></ul></div>" }
+                ]
+            },
+            {
+                id: 6,
+                title: "Menampilkan Daftar Data (FlatList)",
+                slides: [
+                    { title: "Masalah dengan ScrollView", content: "<p>ScrollView merender <b>SEMUA</b> anak sekaligus. Jika data ada 1000, memori akan penuh dan aplikasi lag.</p>" },
+                    { title: "Solusi: FlatList", content: "<p>FlatList hanya merender item yang terlihat di layar (Lazy Loading). Sangat performant untuk list panjang.</p>" },
+                    { title: "Props Wajib FlatList", content: "<ol><li><b>data:</b> Array data sumber.</li><li><b>renderItem:</b> Fungsi merender setiap item.</li><li><b>keyExtractor:</b> ID unik untuk setiap item.</li></ol>" },
+                    { title: "Contoh Kode", content: "<pre>&lt;<span class='tag'>FlatList</span>\n  data={[{id: '1', title: 'A'}, {id: '2', title: 'B'}]}\n  renderItem={({ item }) => &lt;<span class='tag'>Text</span>&gt;{item.title}&lt;/<span class='tag'>Text</span>&gt;}\n  keyExtractor={item => item.id}\n/&gt;</pre>" },
+                    { title: "Separator & Empty Component", content: "<ul><li><code>ItemSeparatorComponent</code>: Garis antar item.</li><li><code>ListEmptyComponent</code>: Tampilan jika data kosong.</li></ul>" },
+                    { title: "Desain Item List", content: "<p>Pisahkan komponen item menjadi file terpisah, misal <code>CardItem.js</code>, agar kode rapi.</p>" },
+                    { title: "Tugas Mingguan", content: "<p><b>Sub-CPMK 6:</b> Buat tampilan List Mahasiswa (Data dummy array statis berisi 10 nama).</p>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Docs:</div><ul><li>React Native: FlatList</li></ul></div>" }
+                ]
+            },
+            {
+                id: 7,
+                title: "Passing Data Antar Layar",
+                slides: [
+                    { title: "Mengirim Parameter", content: "<p>Data bisa dikirim saat navigasi.</p><pre>navigation.navigate('Details', {\n  itemId: 86,\n  otherParam: 'anything',\n});</pre>" },
+                    { title: "Menerima Parameter", content: "<p>Di layar tujuan, gunakan <code>route.params</code>.</p><pre><span class='kw'>function</span> DetailsScreen({ route, navigation }) {\n  <span class='kw'>const</span> { itemId, otherParam } = route.params;\n  ...\n}</pre>" },
+                    { title: "Update Params", content: "<p>Params bisa diubah dari layar itu sendiri menggunakan <code>navigation.setParams</code>.</p>" },
+                    { title: "Passing Callback", content: "<p>Kita bisa mengirim fungsi sebagai param untuk mengembalikan data ke layar sebelumnya (seperti <code>startActivityForResult</code> di Android Native).</p>" },
+                    { title: "Custom Header Title", content: "<pre>&lt;<span class='tag'>Stack.Screen</span>\n  name='Profile'\n  component={ProfileScreen}\n  options={({ route }) => ({ title: route.params.name })}\n/&gt;</pre>" },
+                    { title: "Latihan Integrasi", content: "<p>Gabungkan FlatList (P6) dengan Navigasi (P5). Jika item di list diklik -> Pindah ke Detail Screen membawa ID item.</p>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Bacaan:</div><ul><li>React Navigation: Passing parameters to routes</li></ul></div>" }
+                ]
+            },
+            {
+                id: 8,
+                title: "UTS (Ujian Tengah Semester)",
+                slides: [
+                    { title: "Deskripsi UTS", content: "<p><b>Membangun Aplikasi Multi-Layar Statis</b></p><p>Validasi pemahaman dari P1 sampai P7.</p>" },
+                    { title: "Soal Studi Kasus", content: "<p>Buat aplikasi \"Katalog Buku Sederhana\":</p><ul><li><b>Login Screen:</b> Validasi dummy (user/pass sembarang).</li><li><b>Home Screen:</b> FlatList daftar buku (Judul, Penulis, Cover).</li><li><b>Detail Screen:</b> Menampilkan sinopsis buku yang diklik.</li></ul>" },
+                    { title: "Kriteria Penilaian (Bobot 30%)", content: "<ul><li>Fungsionalitas Navigasi (30%)</li><li>Penerapan Component & Props (20%)</li><li>Layout & Styling (Flexbox) (30%)</li><li>Kerapian Kode (20%)</li></ul>" },
+                    { title: "Durasi & Pengumpulan", content: "<p>Waktu pengerjaan: 2 Jam (Live Coding) atau Take Home Project (sesuai instruksi dosen).</p>" },
+                    { title: "Tips Sukses", content: "<p>Pastikan environment laptop siap. Jangan habiskan waktu di styling yang terlalu rumit, fokus ke logika navigasi dan passing data.</p>" }
+                ]
+            },
+            {
+                id: 9,
+                title: "Networking dengan Axios (Konfigurasi)",
+                slides: [
+                    { title: "Komunikasi Client-Server", content: "<p>Aplikasi mobile butuh data dari Server (API). Kita butuh HTTP Client.</p>" },
+                    { title: "Fetch vs Axios", content: "<ul><li><b>Fetch:</b> Bawaan JS. Agak verbose (perlu 2x await untuk JSON).</li><li><b>Axios:</b> Library populer. Otomatis transform JSON, handling error lebih baik.</li></ul>" },
+                    { title: "Instalasi Axios", content: "<pre>npm install axios</pre>" },
+                    { title: "Membuat Instance", content: "<p>Buat file <code>api/axiosInstance.js</code> untuk setting base URL.</p><pre><span class='kw'>import</span> axios <span class='kw'>from</span> 'axios';\n\n<span class='kw'>const</span> api = axios.create({\n  baseURL: 'https://api.example.com',\n  timeout: 1000,\n});\n\n<span class='kw'>export default</span> api;</pre>" },
+                    { title: "Async/Await", content: "<p>Operasi jaringan adalah Asynchronous. Gunakan <code>async/await</code> agar kode terlihat sinkronus dan mudah dibaca.</p>" },
+                    { title: "Try-Catch Block", content: "<p>Selalu bungkus request jaringan dalam try-catch untuk menangani error (internet mati, server down).</p>" },
+                    { title: "Laporan Praktikum", content: "<p><b>Sub-CPMK 8:</b> Setup Axios di proyek dan cari Public API gratis (misal: Reqres.in atau JSONPlaceholder).</p>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Link:</div><ul><li>Axios Documentation</li><li>JSONPlaceholder (Fake API)</li></ul></div>" }
+                ]
+            },
+            {
+                id: 10,
+                title: "Mengambil Data (GET Request)",
+                slides: [
+                    { title: "Lifecycle Request", content: "<ol><li>Component Mount.</li><li>Set state <code>loading = true</code>.</li><li>Request Data (GET).</li><li>Dapat data -> Set state <code>data</code> -> <code>loading = false</code>.</li><li>Jika error -> Set state <code>error</code> -> <code>loading = false</code>.</li></ol>" },
+                    { title: "useEffect Hook", content: "<p>Tempat melakukan side-effect (request API) saat komponen pertama kali dirender.</p><pre>useEffect(() => {\n  getData();\n}, []);</pre>" },
+                    { title: "Implementasi GET", content: "<pre><span class='kw'>const</span> getData = <span class='kw'>async</span> () => {\n  <span class='kw'>try</span> {\n    <span class='kw'>const</span> res = <span class='kw'>await</span> axios.get('/users');\n    setUsers(res.data);\n  } <span class='kw'>catch</span> (err) {\n    console.error(err);\n  }\n};</pre>" },
+                    { title: "Menampilkan Loading", content: "<pre><span class='kw'>if</span> (loading) {\n  <span class='kw'>return</span> &lt;<span class='tag'>ActivityIndicator</span> size='large' /&gt;;\n}</pre>" },
+                    { title: "Integrasi FlatList", content: "<p>Data dari API (Array) dimasukkan ke dalam FlatList.</p>" },
+                    { title: "Tugas Mingguan", content: "<p><b>Sub-CPMK 9:</b> Ambil data user dari <code>https://reqres.in/api/users</code> dan tampilkan di FlatList (Avatar + Nama).</p>" }
+                ]
+            },
+            {
+                id: 11,
+                title: "Mengirim Data (POST Request)",
+                slides: [
+                    { title: "Konsep POST", content: "<p>Mengirim data baru ke server (misal: Register, Login, Create Item).</p>" },
+                    { title: "Menyiapkan Form", content: "<p>Gunakan State untuk menampung nilai TextInput (Name, Job, Email).</p>" },
+                    { title: "Implementasi POST", content: "<pre><span class='kw'>const</span> submitData = <span class='kw'>async</span> () => {\n  <span class='kw'>const</span> payload = { name: 'Budi', job: 'Dev' };\n  <span class='kw'>const</span> res = <span class='kw'>await</span> axios.post('/users', payload);\n  \n  <span class='kw'>if</span> (res.status === 201) {\n     Alert.alert('Sukses', 'Data tersimpan');\n  }\n};</pre>" },
+                    { title: "Feedback UI", content: "<p>Penting memberi tahu user jika proses sedang berjalan (Disable tombol submit + Loading spinner).</p>" },
+                    { title: "Milestone Proyek 2", content: "<p><b>Sub-CPMK 10:</b> Buat fitur 'Tambah Data' di aplikasi proyek. Gunakan API dummy jika backend belum ada.</p>" }
+                ]
+            },
+            {
+                id: 12,
+                title: "Backend Sederhana & Integrasi",
+                slides: [
+                    { title: "Pilihan Backend", content: "<ul><li><b>Firebase:</b> Backend-as-a-Service (Mudah, Realtime).</li><li><b>Node.js (Express):</b> REST API custom.</li></ul><p>Praktikum ini menyarankan Node.js atau Firebase sesuai RPS.</p>" },
+                    { title: "Struktur Response API", content: "<p>Pastikan format JSON konsisten:</p><pre>{\n  \"status\": \"success\",\n  \"data\": { ... },\n  \"message\": \"...\"\n}</pre>" },
+                    { title: "Testing API", content: "<p>Gunakan <b>Postman</b> untuk menguji endpoint sebelum diintegrasikan ke React Native.</p>" },
+                    { title: "Handling Network Error", content: "<p>Tangani error spesifik: 401 (Unauthorized), 404 (Not Found), 500 (Server Error).</p>" },
+                    { title: "Workshop Backend", content: "<p>Mahasiswa dibagi track: Yang minat Firebase vs Node.js. Setup database sederhana.</p>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Link:</div><ul><li>Firebase for React Native</li><li>Express JS</li></ul></div>" }
+                ]
+            },
+            {
+                id: 13,
+                title: "Penyimpanan Lokal (AsyncStorage)",
+                slides: [
+                    { title: "Apa itu AsyncStorage?", content: "<p>Penyimpanan key-value sederhana, unencrypted, persisten (tetap ada meski aplikasi ditutup). Mirip LocalStorage di browser.</p>" },
+                    { title: "Instalasi", content: "<pre>npm install @react-native-async-storage/async-storage</pre>" },
+                    { title: "Menyimpan Data (String)", content: "<pre><span class='kw'>await</span> AsyncStorage.setItem('username', 'budi123');</pre>" },
+                    { title: "Menyimpan Objek (JSON)", content: "<p>Wajib di-stringify.</p><pre><span class='kw'>const</span> user = { name: 'Budi', age: 20 };\n<span class='kw'>await</span> AsyncStorage.setItem('user', JSON.stringify(user));</pre>" },
+                    { title: "Mengambil Data", content: "<pre><span class='kw'>const</span> jsonValue = <span class='kw'>await</span> AsyncStorage.getItem('user');\n<span class='kw'>const</span> data = jsonValue != null ? JSON.parse(jsonValue) : null;</pre>" },
+                    { title: "Use Case", content: "<p>Menyimpan Token Login (JWT), Tema Aplikasi (Dark/Light), atau Cache data sederhana.</p>" },
+                    { title: "Tugas", content: "<p><b>Sub-CPMK 12:</b> Implementasi fitur 'Remember Me' pada Login Screen menggunakan AsyncStorage.</p>" },
+                    { title: "Referensi", content: "<div class='ref-box'><div class='ref-title'>Docs:</div><ul><li>AsyncStorage Documentation</li></ul></div>" }
+                ]
+            },
+            {
+                id: 14,
+                title: "Strategi Caching & Offline",
+                slides: [
+                    { title: "Masalah Koneksi", content: "<p>Aplikasi mobile sering kehilangan sinyal. Aplikasi yang baik tetap bisa dibuka offline.</p>" },
+                    { title: "Konsep Caching", content: "<ol><li>Cek apakah ada internet?</li><li>Jika YA: Ambil dari API -> Simpan ke AsyncStorage -> Tampilkan.</li><li>Jika TIDAK: Ambil dari AsyncStorage -> Tampilkan.</li></ol>" },
+                    { title: "NetInfo", content: "<p>Library untuk mendeteksi koneksi.</p><pre>npm install @react-native-community/netinfo</pre>" },
+                    { title: "Implementasi Cek Koneksi", content: "<pre>NetInfo.fetch().then(state => {\n  console.log('Is connected?', state.isConnected);\n});</pre>" },
+                    { title: "Sinkronisasi", content: "<p>Data yang diinput saat offline bisa disimpan lokal dulu, lalu dikirim ke server saat online kembali (Background Sync).</p>" },
+                    { title: "Milestone Proyek 3", content: "<p><b>Sub-CPMK 13:</b> Terapkan caching sederhana pada list data utama agar tetap tampil saat offline.</p>" }
+                ]
+            },
+            {
+                id: 15,
+                title: "Finalisasi & Build APK",
+                slides: [
+                    { title: "Polishing UI", content: "<p>Cek konsistensi warna, font, dan spacing. Pastikan tidak ada layout yang hancur di layar kecil.</p>" },
+                    { title: "App Icon & Splash Screen", content: "<p>Ganti logo default Android (robot hijau) dengan logo aplikasi Anda.</p><ul><li>Android: <code>android/app/src/main/res/mipmap-*</code></li></ul>" },
+                    { title: "Build Release (Android)", content: "<p>Membuat file APK/AAB siap rilis.</p><ol><li>Generate Keystore (Kunci tanda tangan digital).</li><li>Setting Gradle Variables.</li><li>Run: <code>cd android && ./gradlew assembleRelease</code></li></ol>" },
+                    { title: "File APK", content: "<p>Hasil build ada di: <code>android/app/build/outputs/apk/release/app-release.apk</code>.</p>" },
+                    { title: "Persiapan Presentasi", content: "<p>Siapkan slide presentasi dan demo langsung aplikasi di HP.</p>" }
+                ]
+            },
+            {
+                id: 16,
+                title: "UAS (Ujian Akhir Semester)",
+                slides: [
+                    { title: "Format UAS", content: "<p><b>Presentasi Proyek Akhir & Demo Aplikasi</b></p>" },
+                    { title: "Lingkup Proyek", content: "<ul><li>Aplikasi React Native Full Features.</li><li>Menggunakan Navigasi.</li><li>Menggunakan API (Axios).</li><li>Menggunakan AsyncStorage.</li><li>UI/UX Menarik.</li></ul>" },
+                    { title: "Kriteria Penilaian (Bobot 30%)", content: "<ol><li><b>Kompleksitas Fitur (30%):</b> CRUD berjalan lancar.</li><li><b>Kualitas Kode (20%):</b> Struktur folder, penamaan variabel.</li><li><b>UI/UX (20%):</b> Estetika dan kemudahan penggunaan.</li><li><b>Presentasi (30%):</b> Kemampuan menjelaskan kode.</li></ol>" },
+                    { title: "Range Nilai", content: "<p>A (85-100), AB (80-84), B (70-79), BC (65-69), C (55-64).</p>" },
+                    { title: "Penutup", content: "<p>Selamat! Anda telah menyelesaikan mata kuliah Praktikum Pemrograman IV. Teruslah berlatih teknologi React Native karena demand industri sangat tinggi.</p>" }
+                ]
+            }
+        ];
+
+        // === LOGIC APLIKASI ===
+        let currentMeeting = 0;
+        let currentSlide = 0;
+
+        const elSidebarList = document.getElementById('menuList');
+        const elMeetingHeader = document.getElementById('meeting-header');
+        const elSlideCounter = document.getElementById('slide-counter');
+        const elCurrentSlide = document.getElementById('current-slide');
+        const elSidebar = document.getElementById('sidebar');
+        const elProgress = document.getElementById('progress-fill');
+        const btnPrev = document.getElementById('prevBtn');
+        const btnNext = document.getElementById('nextBtn');
+
+        function initApp() {
+            // Render Sidebar
+            elSidebarList.innerHTML = '';
+            courseData.forEach((m, idx) => {
+                const li = document.createElement('li');
+                li.className = 'menu-item';
+                li.innerHTML = `<b>P${m.id}</b><br>${m.title}`;
+                li.onclick = () => loadMeeting(idx);
+                elSidebarList.appendChild(li);
+            });
+            
+            loadMeeting(0);
+        }
+
+        function loadMeeting(index) {
+            currentMeeting = index;
+            currentSlide = 0;
+            
+            // Update Active Menu
+            document.querySelectorAll('.menu-item').forEach((el, idx) => {
+                el.classList.toggle('active', idx === index);
+            });
+
+            // Close sidebar on mobile
+            if(window.innerWidth <= 768) elSidebar.classList.remove('open');
+
+            renderContent();
+        }
+
+        function renderContent() {
+            const meetingData = courseData[currentMeeting];
+            const slideData = meetingData.slides[currentSlide];
+            const totalSlides = meetingData.slides.length;
+
+            // Update Header
+            elMeetingHeader.textContent = `P${meetingData.id}: ${meetingData.title}`;
+            elSlideCounter.textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+
+            // Update Progress Bar
+            const progressPct = ((currentSlide + 1) / totalSlides) * 100;
+            elProgress.style.width = `${progressPct}%`;
+
+            // Render Slide Content with Animation Reset
+            elCurrentSlide.style.animation = 'none';
+            elCurrentSlide.offsetHeight; /* trigger reflow */
+            elCurrentSlide.style.animation = 'fadeIn 0.4s ease-out';
+
+            elCurrentSlide.innerHTML = `
+                <div class="slide-header">
+                    <h2 class="slide-title">${slideData.title}</h2>
+                    <div class="slide-subtitle">Praktikum Pemrograman IV (React Native)</div>
+                </div>
+                <div class="content-body">
+                    ${slideData.content}
+                </div>
+            `;
+
+            // Button States
+            btnPrev.disabled = (currentMeeting === 0 && currentSlide === 0);
+            btnNext.disabled = (currentMeeting === courseData.length - 1 && currentSlide === totalSlides - 1);
+        }
+
+        function changeSlide(dir) {
+            const meetingData = courseData[currentMeeting];
+            
+            if (dir === 1) {
+                // Next
+                if (currentSlide < meetingData.slides.length - 1) {
+                    currentSlide++;
+                    renderContent();
+                } else if (currentMeeting < courseData.length - 1) {
+                    currentMeeting++;
+                    currentSlide = 0;
+                    loadMeeting(currentMeeting);
+                }
+            } else {
+                // Prev
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    renderContent();
+                } else if (currentMeeting > 0) {
+                    currentMeeting--;
+                    const prevMeetingSlides = courseData[currentMeeting].slides.length;
+                    currentSlide = prevMeetingSlides - 1;
+                    loadMeeting(currentMeeting);
+                    // Override loadMeeting reset logic for prev action
+                    currentSlide = prevMeetingSlides - 1;
+                    renderContent(); 
+                }
+            }
+        }
+
+        function toggleSidebar() {
+            elSidebar.classList.toggle('open');
+        }
+
+        // Init
+        initApp();
+
+    </script>
+</body>
+</html>
